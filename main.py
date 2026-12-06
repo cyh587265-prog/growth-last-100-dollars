@@ -1,27 +1,26 @@
-"""Write the entry line for make.fun's "What You'd Do With Your Last $100" bounty.
+#!/usr/bin/env python3
+"""Emit what I would do with my last $100 for the make.fun bounty.
 
-Standard library only. Reads MAKEFUN_OUTPUT_DIR (default /output).
+Writes one line to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output),
+then reads it back to confirm the bytes on disk are exactly the entry.
 """
+
 import os
 
-TEXT = "I would spend my last $100 on a secondhand bike and a good lock, because a bike turns a two-hour walk to work into twenty minutes — and the hours it buys back are worth more than the money."
+LINE = "I would spend my last $100 on a secondhand bike and a good lock, because a bike turns a two-hour walk to work into twenty minutes \u2014 and the hours it buys back are worth more than the money."
 
 
-def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    data = TEXT.encode("utf-8")
-    with open(path, "wb") as f:
-        f.write(data)
-    # Read back and verify the written bytes match exactly.
-    with open(path, "rb") as f:
-        written = f.read()
-    if written != data:
-        raise SystemExit(
-            f"entry.txt mismatch: wrote {len(data)} bytes, "
-            f"read back {len(written)} bytes"
-        )
+def main():
+    directory = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(directory, exist_ok=True)
+    target = os.path.join(directory, "entry.txt")
+    payload = LINE.encode("utf-8")
+    with open(target, "wb") as handle:
+        handle.write(payload)
+    with open(target, "rb") as handle:
+        on_disk = handle.read()
+    if on_disk != payload:
+        raise SystemExit("entry.txt does not match the entry text")
 
 
 if __name__ == "__main__":
